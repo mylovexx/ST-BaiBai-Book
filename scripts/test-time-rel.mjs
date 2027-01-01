@@ -66,12 +66,22 @@ const numericDates = [
   ['2024。9。30', standard(2024, 9, 30)],
   ['2024﹒9﹒30', standard(2024, 9, 30)],
   ['2024/09/03 08:30', standard(2024, 9, 3)],
+  ['966/10/15 09:08', standard(966, 10, 15)],
   ['9/30', { month: 9, day: 30, type: 'standard' }],
   ['09-03 08:30', { month: 9, day: 3, type: 'standard' }],
   ['9.30 ', { month: 9, day: 30, type: 'standard' }],
 ];
 for (const [input, expected] of numericDates) {
   deepEqual(parseStoryDate(input), expected, `数字日期解析失败: ${input}`);
+}
+
+// 三位年份使用 /、-、. 时行为一致。
+for (const separator of ['/', '-', '.']) {
+  const date = `966${separator}10${separator}15`;
+  deepEqual(parseStoryDate(date), standard(966, 10, 15), `三位年份分隔符解析失败: ${date}`);
+  equal(calculateRelativeDays(date, `966${separator}10${separator}16`), 1, `三位年份天数差错误: ${date}`);
+  equal(relativeTimeLabel(date, `966${separator}10${separator}16`), '昨天', `三位年份昨天标签错误: ${date}`);
+  equal(relativeTimeLabel(date, date), '今天', `三位年份今天标签错误: ${date}`);
 }
 
 // 年/月/日单位之间的分隔符做笛卡尔积，覆盖 26 × 26 = 676 种组合。

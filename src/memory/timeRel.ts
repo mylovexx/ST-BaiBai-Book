@@ -43,9 +43,9 @@ const DATE_FIELD_SEPARATOR = '[\\s·・•‧∙⋅.．。﹒/／,，、_\\-—�
 function normalizeNumericDateSeparators(dateStr: string): string {
   if (!dateStr) return dateStr;
   return dateStr
-    // 长格式(4 位年起):日数后只要不再跟数字/点即认,容忍后接逗号、中文、括号等
-    //(如「2025.11.1, 多云」「2025.11.1晴」);4 位年开头几乎不会是小数/版本号,放宽很安全。
-    .replace(/^(\d{4,})[.．。﹒](\d{1,2})[.．。﹒](\d{1,2})(?![\d.．。﹒])/, '$1/$2/$3')
+    // 长格式(3 位年起):日数后只要不再跟数字/点即认,容忍后接逗号、中文、括号等
+    //(如「2025.11.1, 多云」「2025.11.1晴」);3 位年开头基本不会是小数/版本号,放宽很安全。
+    .replace(/^(\d{3,})[.．。﹒](\d{1,2})[.．。﹒](\d{1,2})(?![\d.．。﹒])/, '$1/$2/$3')
     // 短格式(M.D):歧义大(「1.5个小时」是小数非日期),仍要求后接空白或结尾,保守。
     .replace(/^(\d{1,2})[.．。﹒](\d{1,2})(?=$|\s)/, '$1/$2');
 }
@@ -54,7 +54,7 @@ function normalizeNumericDateSeparators(dateStr: string): string {
 function looksLikeStructuredNumericDate(dateStr: string): boolean {
   if (!dateStr) return false;
   return (
-    /^(?:\d{4,}[/.\-．。﹒]\d{1,2}[/.\-．。﹒]\d{1,2}|\d{1,2}[/.\-．。﹒]\d{1,2})(?=$|\s)/.test(dateStr) ||
+    /^(?:\d{3,}[/.\-．。﹒]\d{1,2}[/.\-．。﹒]\d{1,2}|\d{1,2}[/.\-．。﹒]\d{1,2})(?=$|\s)/.test(dateStr) ||
     new RegExp(
       `^\\d+\\s*年${DATE_FIELD_SEPARATOR}\\d{1,2}\\s*月${DATE_FIELD_SEPARATOR}\\d{1,2}\\s*日?(?=$|\\s)`,
     ).test(dateStr) ||
@@ -131,8 +131,8 @@ export function parseStoryDate(dateStr: string): StoryDate | null {
     return { type: 'fantasy', raw: dateStr.trim() };
   }
 
-  // 标准:YYYY/M/D
-  const full = s.match(/^(\d{4,})[/\-](\d{1,2})[/\-](\d{1,2})/);
+  // 标准:Y/M/D(年份至少 3 位)
+  const full = s.match(/^(\d{3,})[/\-](\d{1,2})[/\-](\d{1,2})/);
   if (full) {
     const year = parseInt(full[1], 10);
     const month = parseInt(full[2], 10);
